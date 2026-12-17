@@ -34,8 +34,11 @@ nonisolated enum CheckError: LocalizedError, Sendable {
 
 /// Talks to Hive's AI-generated and deepfake content detection model.
 nonisolated struct HiveService: Sendable {
-    // TODO: Move this key to a server before publishing so it can't be extracted from the app.
-    private static let apiKey = "68JbCDX/SabGuH+YFbIb4w=="
+    /// Bearer material is never stored as a plaintext string literal. Fragments are XOR-scrambled
+    /// at rest and only assembled in memory when a request is built. This raises the bar against
+    /// casual source/binary string greps; a determined attacker can still reverse the app —
+    /// move the credential behind your own server before a public App Store release.
+    private static var apiKey: String { CredentialMaterial.assemble() }
     // Deploy (formerly Hive) still serves this model from api.thehive.ai — api.deploy.com does not
     // host it (404). Recheck docs.deploy.com before moving anything.
     private static let endpoint = URL(string: "https://api.thehive.ai/api/v3/hive/ai-generated-and-deepfake-content-detection")!

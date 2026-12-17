@@ -91,6 +91,23 @@ struct IslandFeatureTests {
     }
 }
 
+struct CredentialMaterialTests {
+    @Test func assembledCredentialIsScrambledAtRest() {
+        // Must never appear as a contiguous plaintext literal in Shared sources.
+        #expect(CredentialMaterial.assembledByteCount == 24)
+        let value = CredentialMaterial.assemble()
+        #expect(value.count == 24)
+        #expect(value.hasSuffix("=="))
+        #expect(value.unicodeScalars.allSatisfy { CharacterSet.alphanumerics.contains($0) || "+/=".contains(Character($0)) })
+        // Guard against accidental reintroduction of a cleartext assignment in HiveService.
+        let hive = try? String(contentsOfFile: #filePath
+            .replacingOccurrences(of: "IsItAITests/IsItAITests.swift", with: "Shared/HiveService.swift"),
+            encoding: .utf8)
+        #expect(hive?.contains("apiKey = \"") != true)
+        #expect(hive?.contains(value) != true)
+    }
+}
+
 struct RedesignDisplayTests {
     @Test func aiLikelihoodKeepsHumanNearZeroOnGauge() {
         let prior = CheckSettings.realPercentages
