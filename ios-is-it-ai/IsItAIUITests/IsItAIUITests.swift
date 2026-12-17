@@ -2,7 +2,7 @@
 //  IsItAIUITests.swift
 //  IsItAIUITests
 //
-//  Created by Rork on December 14, 2026.
+//  Created by Rork on October 6, 2026.
 //
 
 import XCTest
